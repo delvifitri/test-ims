@@ -285,7 +285,7 @@
                     <div>
                         <h2 id="heading-jadwal" class="display-md">Jadwal angsuran</h2>
                         <p class="band-sub tabular-nums">
-                            @Result.JangkaWaktuBulan kali angsuran bulanan sebesar @FormatRupiah(Result.AngsuranPerBulan).
+                            @Result.JangkaWaktuBulan kali angsuran bulanan sebesar @FormatRupiah(Result.AngsuranPerBulan), angsuran terakhir @FormatRupiah(Result.JadwalAngsuran[^1].AngsuranPerBulan).
                         </p>
                     </div>
 
@@ -324,7 +324,7 @@
                             <tbody>
                                 @foreach (var item in Result.JadwalAngsuran)
                                 {
-                                    var remaining = Math.Max(0m, Result.TotalKredit - (item.AngsuranPerBulan * item.AngsuranKe));
+                                    var remaining = Math.Max(0m, Result.TotalKredit - (Result.AngsuranPerBulan * item.AngsuranKe));
                                     <tr>
                                         <td class="tabular-nums">@item.AngsuranKe</td>
                                         <td class="tabular-nums">@item.TanggalJatuhTempo.ToString("dd MMMM yyyy", IdCulture)</td>
