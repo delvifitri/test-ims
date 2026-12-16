@@ -110,7 +110,9 @@ public static class CreditCalculatorService
         {
             jadwal.Add(new InstallmentScheduleItem(
                 AngsuranKe: i,
-                AngsuranPerBulan: angsuranPerBulan,
+                AngsuranPerBulan: i < jangkaWaktuBulan
+                    ? angsuranPerBulan
+                    : totalKredit - angsuranPerBulan * (jangkaWaktuBulan - 1),
                 TanggalJatuhTempo: startDate.AddMonths(i - 1)));
         }
 
