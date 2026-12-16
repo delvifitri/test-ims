@@ -1,0 +1,168 @@
+:root {
+    /* Colors — Shopify design system */
+    --color-primary: #000000;
+    --color-on-primary: #ffffff;
+    --color-ink: #000000;
+    --color-ink-deep: #18181b;
+    --color-ink-mid: #3f3f46;
+    --color-body: #71717a;
+    --color-mute: #a1a1aa;
+    --color-hairline: #d4d4d8;
+    --color-hairline-soft: #f4f4f5;
+    --color-canvas: #ffffff;
+    --color-canvas-soft: #f4f4f5;
+    --color-canvas-dark: #000000;
+    --color-canvas-dark-secondary: #18181b;
+    --color-text-on-dark: #f5f5f5;
+    --color-link-dark: #9797a2;
+    --color-link-dark-hover: #d4d4d8;
+    --color-link-dark-active: #a1a1aa;
+    --color-link-dark-focus: #ffffff;
+    --color-brand-green: #96bf48;
+    --color-aloe-10: #c1fbd4;
+    --color-pistachio-10: #d4f9e0;
+    --color-success: #18a34a;
+    --color-error: #dc2626;
+    --color-warning: #d97706;
+
+    /* Single grotesque family — weight 400 editorial, 550 interactive */
+    --font-grotesque: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+    /* Radii — strict two-shape discipline (8px cards, 9999px interactive pills) */
+    --rounded-none: 0px;
+    --rounded-xs: 4px;
+    --rounded-sm: 6px;
+    --rounded-md: 8px;
+    --rounded-lg: 12px;
+    --rounded-xl: 16px;
+    --rounded-button: 9999px;
+    --rounded-pill: 9999px;
+    --rounded-full: 9999px;
+
+    /* Spacing scale (base 4px) */
+    --space-xxs: 4px;
+    --space-xs: 8px;
+    --space-sm: 10px;
+    --space-md: 12px;
+    --space-base: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 40px;
+    --space-3xl: 64px;
+    --space-4xl: 96px;
+    --space-5xl: 128px;
+    --space-section: 160px;
+
+    /* Layout & hairline elevation */
+    --container-max: 1280px;
+    --elevation-soft: 0px 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-grotesque);
+    font-weight: 400;
+    font-feature-settings: "ss01" 1;
+    letter-spacing: 0px;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Base interactive affordances (R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="date"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* High-contrast keyboard focus indicator (R-32) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.on-dark a:focus-visible,
+.on-dark button:focus-visible,
+.on-dark input:focus-visible {
+    outline-color: var(--color-link-dark-focus);
+}
+
+a {
+    color: var(--color-ink);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: var(--space-xs) var(--space-base);
+    border-radius: var(--rounded-button);
+    font-size: 14px;
+    font-weight: 550;
+    text-decoration: none;
+    z-index: 1000;
+}
+
+.skip-link:focus {
+    left: var(--space-base);
+    top: var(--space-md);
+    color: var(--color-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.blazor-error-boundary {
+    background: var(--color-canvas);
+    border: 1px solid var(--color-error);
+    padding: var(--space-base) var(--space-lg);
+    color: var(--color-error);
+    border-radius: var(--rounded-md);
+}
+
+.blazor-error-boundary::after {
+    content: "Terjadi kesalahan saat memuat komponen.";
+}

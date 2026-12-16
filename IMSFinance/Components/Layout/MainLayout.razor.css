@@ -1,0 +1,137 @@
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+}
+
+.app-header {
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-hairline);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.app-main {
+    flex: 1;
+}
+
+.app-main:focus {
+    outline: none;
+}
+
+/* Footer — pure black canvas-dark band */
+.app-footer {
+    background-color: var(--color-canvas-dark);
+    color: var(--color-mute);
+    padding: var(--space-3xl) var(--space-xl);
+}
+
+.footer-container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-lg);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--color-canvas-dark-secondary);
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.footer-mark {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background-color: var(--color-brand-green);
+    display: inline-block;
+}
+
+.footer-brand-name {
+    font-size: 18px;
+    font-weight: 550;
+    line-height: 24px;
+    color: var(--color-text-on-dark);
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+}
+
+.footer-links a {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--color-link-dark);
+    text-decoration: none;
+    transition: color 120ms ease;
+}
+
+.footer-links a:hover {
+    color: var(--color-link-dark-hover);
+}
+
+.footer-links a:active {
+    color: var(--color-link-dark-active);
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-lg);
+    padding-top: var(--space-lg);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-mute);
+}
+
+#blazor-error-ui {
+    background: var(--color-canvas-dark);
+    border-top: 1px solid var(--color-error);
+    color: var(--color-text-on-dark);
+    bottom: 0;
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: var(--space-md) var(--space-lg);
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui a.reload {
+    color: var(--color-on-primary);
+    text-decoration: underline;
+    margin-left: var(--space-xs);
+}
+
+#blazor-error-ui .dismiss {
+    background: transparent;
+    border: none;
+    color: var(--color-mute);
+    font-size: 20px;
+    line-height: 1;
+    position: absolute;
+    right: var(--space-base);
+    top: var(--space-sm);
+}
+
+@media (max-width: 768px) {
+    .app-footer {
+        padding: var(--space-2xl) var(--space-base);
+    }
+}

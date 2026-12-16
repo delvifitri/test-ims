@@ -1,0 +1,125 @@
+.sp-nav {
+    width: 100%;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+}
+
+.sp-nav-inner {
+    max-width: var(--container-max);
+    min-height: 64px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-xl);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+}
+
+.sp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    text-decoration: none;
+    color: var(--color-ink);
+    min-height: 40px;
+}
+
+/* Single brand accent colour (#96bf48) restricted to the logo mark only */
+.sp-logo-mark {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background-color: var(--color-brand-green);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.sp-brand-name {
+    font-size: 18px;
+    font-weight: 550;
+    line-height: 24px;
+    letter-spacing: 0px;
+    color: var(--color-ink);
+}
+
+.sp-nav-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.sp-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: var(--space-xs) var(--space-md);
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 24px;
+    letter-spacing: 0px;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-radius: var(--rounded-full);
+    transition: background-color 120ms ease;
+}
+
+.sp-nav-link:hover {
+    background-color: var(--color-canvas-soft);
+    color: var(--color-ink);
+}
+
+.sp-nav-actions {
+    display: flex;
+    align-items: center;
+}
+
+.sp-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: var(--space-xs) var(--space-lg);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-decoration: none;
+    border-radius: var(--rounded-button);
+    transition: background-color 120ms ease;
+}
+
+.sp-nav-cta:hover {
+    background-color: var(--color-ink-deep);
+    color: var(--color-on-primary);
+}
+
+@media (max-width: 768px) {
+    .sp-nav-inner {
+        padding: var(--space-md) var(--space-base);
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+    }
+
+    .sp-nav-links {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid var(--color-hairline-soft);
+        padding-top: var(--space-xs);
+        justify-content: flex-start;
+    }
+
+    .sp-nav-link {
+        font-size: 14px;
+        padding: var(--space-xs) var(--space-sm);
+    }
+
+    .sp-nav-cta {
+        font-size: 14px;
+        padding: var(--space-xs) var(--space-base);
+    }
+}

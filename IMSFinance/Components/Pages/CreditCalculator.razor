@@ -1,0 +1,515 @@
+@page "/"
+@rendermode InteractiveServer
+@using System.Globalization
+
+<PageTitle>Kalkulator Kredit — IMS Finance</PageTitle>
+
+<div class="sp-page">
+    <section id="kalkulator" class="calc-band" aria-labelledby="heading-parameter">
+        <div class="band-container">
+            <div class="calc-grid">
+                <div class="card-marketing">
+                    <div class="card-top-row">
+                        <h2 id="heading-parameter" class="display-sm">Parameter kredit</h2>
+                        <button type="button" class="btn-secondary-sm" @onclick="ClearForm">
+                            Reset
+                        </button>
+                    </div>
+
+                    <form @onsubmit="Recalculate" @onsubmit:preventDefault="true" novalidate>
+                        <!-- Harga OTR -->
+                        <div class="field-block">
+                            <label for="otrInput" class="field-label">Harga mobil / OTR</label>
+                            <div class="input-wrap">
+                                <span class="input-affix affix-left" aria-hidden="true">Rp</span>
+                                <input id="otrInput"
+                                       type="number"
+                                       inputmode="numeric"
+                                       class="form-input has-left tabular-nums"
+                                       min="0"
+                                       step="1000000"
+                                       value="@FormatInputValue(Otr)"
+                                       @oninput="OnOtrChanged"
+                                       aria-describedby="otrHint"
+                                       placeholder="240000000" />
+                            </div>
+                            <p id="otrHint" class="field-hint tabular-nums">
+                                @if (Otr is > 0)
+                                {
+                                    @FormatRupiah(Otr.Value)
+                                }
+                                else
+                                {
+                                    <span>Masukkan harga On The Road kendaraan dalam Rupiah.</span>
+                                }
+                            </p>
+                        </div>
+
+                        <!-- Down Payment -->
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="dpInput" class="field-label">Down Payment (DP)</label>
+                                <div class="mode-pills" role="group" aria-label="Satuan Down Payment">
+                                    <button type="button"
+                                            class="mode-pill @(DpMode == DpInputMode.Percentage ? "is-active" : "")"
+                                            aria-pressed="@(DpMode == DpInputMode.Percentage)"
+                                            @onclick="() => SetDpMode(DpInputMode.Percentage)">
+                                        Persen (%)
+                                    </button>
+                                    <button type="button"
+                                            class="mode-pill @(DpMode == DpInputMode.Nominal ? "is-active" : "")"
+                                            aria-pressed="@(DpMode == DpInputMode.Nominal)"
+                                            @onclick="() => SetDpMode(DpInputMode.Nominal)">
+                                        Nominal (Rp)
+                                    </button>
+                                </div>
+                            </div>
+
+                            @if (DpMode == DpInputMode.Percentage)
+                            {
+                                <div class="input-wrap">
+                                    <input id="dpInput"
+                                           type="number"
+                                           inputmode="decimal"
+                                           class="form-input has-right tabular-nums"
+                                           min="0"
+                                           max="99.99"
+                                           step="1"
+                                           value="@FormatInputValue(DpValue)"
+                                           @oninput="OnDpChanged"
+                                           aria-describedby="dpHint"
+                                           placeholder="20" />
+                                    <span class="input-affix affix-right" aria-hidden="true">%</span>
+                                </div>
+                                <p id="dpHint" class="field-hint tabular-nums">
+                                    @if (Otr is > 0 && DpValue is >= 0 and < 100)
+                                    {
+                                        <span>Setara @FormatRupiah(Otr.Value * (DpValue.Value / 100m)) dari harga OTR.</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Masukkan persentase uang muka (0% sampai kurang dari 100%).</span>
+                                    }
+                                </p>
+                            }
+                            else
+                            {
+                                <div class="input-wrap">
+                                    <span class="input-affix affix-left" aria-hidden="true">Rp</span>
+                                    <input id="dpInput"
+                                           type="number"
+                                           inputmode="numeric"
+                                           class="form-input has-left tabular-nums"
+                                           min="0"
+                                           step="1000000"
+                                           value="@FormatInputValue(DpValue)"
+                                           @oninput="OnDpChanged"
+                                           aria-describedby="dpHint"
+                                           placeholder="48000000" />
+                                </div>
+                                <p id="dpHint" class="field-hint tabular-nums">
+                                    @if (Otr is > 0 && DpValue is >= 0 && DpValue.Value < Otr.Value)
+                                    {
+                                        <span>Setara @FormatPercent((DpValue.Value / Otr.Value) * 100m) dari harga OTR.</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Masukkan nominal uang muka yang lebih kecil dari harga OTR.</span>
+                                    }
+                                </p>
+                            }
+                        </div>
+
+                        <!-- Jangka Waktu -->
+                        <div class="field-block">
+                            <label for="tenorInput" class="field-label">Jangka waktu (tenor)</label>
+                            <div class="input-wrap">
+                                <input id="tenorInput"
+                                       type="number"
+                                       inputmode="numeric"
+                                       class="form-input has-right-wide tabular-nums"
+                                       min="1"
+                                       max="120"
+                                       step="1"
+                                       value="@(JangkaWaktuBulan.HasValue ? JangkaWaktuBulan.Value.ToString(CultureInfo.InvariantCulture) : string.Empty)"
+                                       @oninput="OnTenorChanged"
+                                       aria-describedby="tenorHint"
+                                       placeholder="18" />
+                                <span class="input-affix affix-right" aria-hidden="true">bulan</span>
+                            </div>
+                            <p id="tenorHint" class="field-hint tabular-nums">
+                                @if (JangkaWaktuBulan is > 0)
+                                {
+                                    <span>@JangkaWaktuBulan.Value bulan (@FormatTenorDuration(JangkaWaktuBulan.Value)).</span>
+                                }
+                                else
+                                {
+                                    <span>Masukkan tenor kredit minimal 1 bulan.</span>
+                                }
+                            </p>
+
+                            <div class="tenor-pills" role="group" aria-label="Pilihan cepat jangka waktu">
+                                @foreach (var tenor in PresetTenors)
+                                {
+                                    <button type="button"
+                                            class="tenor-pill tabular-nums @(JangkaWaktuBulan == tenor ? "is-active" : "")"
+                                            aria-pressed="@(JangkaWaktuBulan == tenor)"
+                                            @onclick="() => SelectTenor(tenor)">
+                                        @tenor bln
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="submit-row">
+                            <button type="submit" class="button-primary">
+                                Hitung angsuran
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <aside id="ringkasan-simulasi" aria-labelledby="heading-ringkasan" aria-live="polite">
+                    @if (IsEmptyState)
+                    {
+                        <div class="empty-state-card">
+                            <h2 id="heading-ringkasan" class="display-sm">Belum ada simulasi</h2>
+                            <p class="empty-copy">
+                                Masukkan harga OTR, Down Payment, dan jangka waktu pada formulir di samping
+                                untuk menghitung cicilan bulanan Anda.
+                            </p>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <div class="error-state-card" role="alert">
+                            <h2 id="heading-ringkasan" class="display-sm error-heading">Input belum valid</h2>
+                            <p class="error-copy">@ErrorMessage</p>
+                            <p class="error-hint">
+                                Perbaiki nilai input pada formulir Parameter kredit untuk melanjutkan perhitungan.
+                            </p>
+                        </div>
+                    }
+                    else if (Result is not null)
+                    {
+                        <div class="summary-card-featured on-dark">
+                            <div class="summary-top">
+                                <h2 id="heading-ringkasan" class="summary-eyebrow">Ringkasan simulasi</h2>
+                            </div>
+
+                            <div class="summary-focal">
+                                <p class="focal-label">Angsuran per bulan</p>
+                                <p class="focal-amount tabular-nums">@FormatRupiah(Result.AngsuranPerBulan)</p>
+                                <p class="focal-meta tabular-nums">
+                                    @Result.JangkaWaktuBulan bulan (@FormatTenorDuration(Result.JangkaWaktuBulan)) &middot; Bunga @FormatPercent(Result.BungaPercentage) (@Result.BungaTierLabel)
+                                </p>
+                            </div>
+
+                            <dl class="summary-list">
+                                <div class="summary-row">
+                                    <dt>Harga mobil (OTR)</dt>
+                                    <dd class="tabular-nums">@FormatRupiah(Result.Otr)</dd>
+                                </div>
+                                <div class="summary-row">
+                                    <dt>Down Payment (@FormatPercent(Result.DownPaymentPercentage))</dt>
+                                    <dd class="tabular-nums">&minus; @FormatRupiah(Result.DownPaymentNominal)</dd>
+                                </div>
+                                <div class="summary-row">
+                                    <dt>Pokok utang (OTR &minus; DP)</dt>
+                                    <dd class="tabular-nums">@FormatRupiah(Result.PokokUtang)</dd>
+                                </div>
+                                <div class="summary-row">
+                                    <dt>Suku bunga (@Result.BungaTierLabel)</dt>
+                                    <dd class="tabular-nums">@FormatPercent(Result.BungaPercentage)</dd>
+                                </div>
+                                <div class="summary-row">
+                                    <dt>Total bunga</dt>
+                                    <dd class="tabular-nums">@FormatRupiah(Result.TotalBunga)</dd>
+                                </div>
+                                <div class="summary-row is-total">
+                                    <dt>Total pembayaran kredit</dt>
+                                    <dd class="tabular-nums">@FormatRupiah(Result.TotalKredit)</dd>
+                                </div>
+                            </dl>
+
+                            <p class="summary-formula tabular-nums">
+                                Rumus: (@FormatNumber(Result.PokokUtang) + @FormatNumber(Result.TotalBunga)) &divide; @Result.JangkaWaktuBulan = @FormatRupiah(Result.AngsuranPerBulan)
+                            </p>
+                        </div>
+                    }
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section id="ketentuan-bunga" class="reference-band" aria-labelledby="heading-bunga">
+        <div class="band-container">
+            <div class="reference-split">
+                <div class="reference-copy">
+                    <h2 id="heading-bunga" class="display-md">Ketentuan suku bunga</h2>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Jangka waktu</th>
+                                <th scope="col" class="text-end">Suku bunga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>≤ 12 bulan</td>
+                                <td class="text-end tabular-nums">12%</td>
+                            </tr>
+                            <tr>
+                                <td>13 – 24 bulan</td>
+                                <td class="text-end tabular-nums">14%</td>
+                            </tr>
+                            <tr>
+                                <td>&gt; 24 bulan</td>
+                                <td class="text-end tabular-nums">16,5%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (Result is not null && string.IsNullOrEmpty(ErrorMessage) && !IsEmptyState)
+    {
+        <section id="jadwal-angsuran" class="schedule-band" aria-labelledby="heading-jadwal">
+            <div class="band-container">
+                <div class="schedule-header">
+                    <div>
+                        <h2 id="heading-jadwal" class="display-md">Jadwal angsuran</h2>
+                        <p class="band-sub tabular-nums">
+                            @Result.JangkaWaktuBulan kali angsuran bulanan sebesar @FormatRupiah(Result.AngsuranPerBulan).
+                        </p>
+                    </div>
+
+                    <div class="schedule-controls">
+                        <div class="date-group">
+                            <label for="startDateInput" class="date-label">Jatuh tempo pertama</label>
+                            <input id="startDateInput"
+                                   type="date"
+                                   class="form-input date-input tabular-nums"
+                                   value="@TanggalMulai.ToString("yyyy-MM-dd")"
+                                   @onchange="OnStartDateChanged" />
+                        </div>
+
+                        <button type="button"
+                                class="button-secondary"
+                                aria-expanded="@ShowSchedule"
+                                aria-controls="tabel-jadwal-angsuran"
+                                @onclick="ToggleSchedule">
+                            @(ShowSchedule ? "Sembunyikan jadwal" : $"Tampilkan jadwal ({Result.JangkaWaktuBulan} bulan)")
+                        </button>
+                    </div>
+                </div>
+
+                @if (ShowSchedule)
+                {
+                    <div id="tabel-jadwal-angsuran" class="table-card table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Angsuran ke</th>
+                                    <th scope="col">Tanggal jatuh tempo</th>
+                                    <th scope="col" class="text-end">Angsuran per bulan</th>
+                                    <th scope="col" class="text-end">Sisa kewajiban</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Result.JadwalAngsuran)
+                                {
+                                    var remaining = Math.Max(0m, Result.TotalKredit - (item.AngsuranPerBulan * item.AngsuranKe));
+                                    <tr>
+                                        <td class="tabular-nums">@item.AngsuranKe</td>
+                                        <td class="tabular-nums">@item.TanggalJatuhTempo.ToString("dd MMMM yyyy", IdCulture)</td>
+                                        <td class="text-end tabular-nums">@FormatRupiah(item.AngsuranPerBulan)</td>
+                                        <td class="text-end tabular-nums text-muted-sp">@FormatRupiah(remaining)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly CultureInfo IdCulture = new("id-ID");
+    private static readonly int[] PresetTenors = [12, 18, 24, 36, 48, 60];
+
+    // Nilai awal mengambil contoh soal Pak Sugus (OTR 240 jt, DP 20%, Tenor 1,5 tahun / 18 bulan)
+    private decimal? Otr { get; set; } = 240_000_000m;
+    private DpInputMode DpMode { get; set; } = DpInputMode.Percentage;
+    private decimal? DpValue { get; set; } = 20m;
+    private int? JangkaWaktuBulan { get; set; } = 18;
+    private DateOnly TanggalMulai { get; set; } = GetDefaultStartDate();
+    private bool ShowSchedule { get; set; } = false;
+
+    private CreditCalculationResult? Result { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    private bool IsEmptyState => !Otr.HasValue;
+
+    protected override void OnInitialized()
+    {
+        Recalculate();
+    }
+
+    private static DateOnly GetDefaultStartDate()
+    {
+        var nextMonth = DateTime.Today.AddMonths(1);
+        return new DateOnly(nextMonth.Year, nextMonth.Month, Math.Min(25, DateTime.DaysInMonth(nextMonth.Year, nextMonth.Month)));
+    }
+
+    private void OnOtrChanged(ChangeEventArgs e)
+    {
+        Otr = ParseNullableDecimal(e.Value?.ToString());
+        Recalculate();
+    }
+
+    private void OnDpChanged(ChangeEventArgs e)
+    {
+        DpValue = ParseNullableDecimal(e.Value?.ToString());
+        Recalculate();
+    }
+
+    private void OnTenorChanged(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            JangkaWaktuBulan = null;
+        }
+        else if (int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var months))
+        {
+            JangkaWaktuBulan = months;
+        }
+        else
+        {
+            JangkaWaktuBulan = 0;
+        }
+
+        Recalculate();
+    }
+
+    private void OnStartDateChanged(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), out var parsedDate))
+        {
+            TanggalMulai = parsedDate;
+            Recalculate();
+        }
+    }
+
+    private void SetDpMode(DpInputMode newMode)
+    {
+        if (DpMode == newMode) return;
+
+        if (Otr is > 0 && DpValue.HasValue)
+        {
+            if (newMode == DpInputMode.Nominal)
+            {
+                DpValue = Math.Round(Otr.Value * (DpValue.Value / 100m), 0);
+            }
+            else
+            {
+                DpValue = Math.Round((DpValue.Value / Otr.Value) * 100m, 2);
+            }
+        }
+
+        DpMode = newMode;
+        Recalculate();
+    }
+
+    private void SelectTenor(int months)
+    {
+        JangkaWaktuBulan = months;
+        Recalculate();
+    }
+
+    private void ToggleSchedule()
+    {
+        ShowSchedule = !ShowSchedule;
+    }
+
+    private void ClearForm()
+    {
+        Otr = null;
+        DpMode = DpInputMode.Percentage;
+        DpValue = null;
+        JangkaWaktuBulan = null;
+        ShowSchedule = false;
+        Result = null;
+        ErrorMessage = null;
+    }
+
+    private void Recalculate()
+    {
+        if (!Otr.HasValue)
+        {
+            Result = null;
+            ErrorMessage = null;
+            return;
+        }
+
+        if (!JangkaWaktuBulan.HasValue)
+        {
+            Result = null;
+            ErrorMessage = "Jangka waktu belum diisi. Masukkan tenor minimal 1 bulan.";
+            return;
+        }
+
+        var (result, error) = CreditCalculatorService.Calculate(
+            Otr.Value,
+            DpMode,
+            DpValue ?? 0m,
+            JangkaWaktuBulan.Value,
+            TanggalMulai);
+
+        Result = result;
+        ErrorMessage = error;
+    }
+
+    private bool IsTierActive(int tier) => !IsEmptyState && JangkaWaktuBulan is > 0 && tier switch
+    {
+        1 => JangkaWaktuBulan.Value <= 12,
+        2 => JangkaWaktuBulan.Value > 12 && JangkaWaktuBulan.Value <= 24,
+        3 => JangkaWaktuBulan.Value > 24,
+        _ => false
+    };
+
+    private static decimal? ParseNullableDecimal(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        if (decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var val)) return val;
+        if (decimal.TryParse(raw, NumberStyles.Any, IdCulture, out val)) return val;
+        return 0m;
+    }
+
+    private static string FormatInputValue(decimal? val) =>
+        val.HasValue ? val.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
+
+    private static string FormatRupiah(decimal amount) =>
+        $"Rp {Math.Round(amount, 0, MidpointRounding.AwayFromZero).ToString("N0", IdCulture)}";
+
+    private static string FormatNumber(decimal amount) =>
+        Math.Round(amount, 0, MidpointRounding.AwayFromZero).ToString("N0", IdCulture);
+
+    private static string FormatPercent(decimal percentage) =>
+        $"{percentage.ToString("0.##", IdCulture)}%";
+
+    private static string FormatTenorDuration(int months)
+    {
+        if (months < 12) return $"{months} bulan";
+        decimal years = months / 12m;
+        return $"{years.ToString("0.##", IdCulture)} tahun";
+    }
+}

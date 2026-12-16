@@ -1,0 +1,39 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <a class="skip-link" href="#konten-utama">Langsung ke kalkulator</a>
+
+    <header class="app-header">
+        <NavMenu />
+    </header>
+
+    <main id="konten-utama" class="app-main" tabindex="-1">
+        @Body
+    </main>
+
+    <footer class="app-footer on-dark">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <span class="footer-mark" aria-hidden="true"></span>
+                    <span class="footer-brand-name">IMS Finance</span>
+                </div>
+                <nav class="footer-links" aria-label="Navigasi bagian halaman">
+                    <a href="#kalkulator">Kalkulator</a>
+                    <a href="#ketentuan-bunga">Ketentuan suku bunga</a>
+                    <a href="#ringkasan-simulasi">Ringkasan simulasi</a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <span>PT. Inovasi Mitra Sejati</span>
+                <span>Perhitungan indikatif sesuai skema suku bunga flat IMS Finance</span>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet role="alert">
+    Terjadi kesalahan tak terduga pada koneksi aplikasi.
+    <a href="." class="reload">Muat ulang</a>
+    <button type="button" class="dismiss" aria-label="Tutup pemberitahuan">×</button>
+</div>
