@@ -100,9 +100,9 @@ public static class CreditCalculatorService
         }
 
         // Angsuran per bulan = (pokok utang + (pokok utang * bunga)) / jangka waktu
-        decimal totalBunga = pokokUtang * bungaRate;
+        decimal totalBunga = pokokUtang * bungaRate * (jangkaWaktuBulan / 12m);   // bunga per tahun
         decimal totalKredit = pokokUtang + totalBunga;
-        decimal angsuranPerBulan = totalKredit / jangkaWaktuBulan;
+        decimal angsuranPerBulan = Math.Ceiling(totalKredit / jangkaWaktuBulan / 1000m) * 1000m;   // bulatkan ke atas ke ribuan
 
         DateOnly startDate = tanggalMulai ?? DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
         var jadwal = new List<InstallmentScheduleItem>(jangkaWaktuBulan);
